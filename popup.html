@@ -1,50 +1,477 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="utf-8">
-  <style>
-    body { width: 360px; padding: 15px; font-family: system-ui, sans-serif; line-height: 1.5; }
-    label { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 10px 0; }
-    .section { margin: 15px 0; padding-top: 10px; border-top: 1px solid #ddd; }
-    input[type="text"] { width: 100%; padding: 7px; margin-top: 5px; }
-    button { padding: 6px 12px; margin: 5px 0; }
-    .list { max-height: 220px; overflow-y: auto; font-size: 13px; }
-    .item { padding: 6px; background: #f8f8f8; margin: 4px 0; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
-    .delete { color: #d32f2f; cursor: pointer; font-weight: bold; }
-    .status { font-size: 13px; color: #666; margin-top: 10px; }
-  </style>
+<meta charset="utf-8">
+<style>
+  /* ===== Dark (default) ===== */
+  :root {
+    --bg: #111;
+    --card-bg: #161616;
+    --card-border: #252525;
+    --divider: #222;
+    --text-primary: #e8e8e8;
+    --text-secondary: #c8c8c8;
+    --text-tertiary: #888;
+    --text-muted: #666;
+    --text-label: #555;
+    --input-bg: #1c1c1c;
+    --input-border: #2a2a2a;
+    --input-focus: #2563eb;
+    --item-hover: #1e1e1e;
+    --toggle-off-bg: rgba(255,255,255,0.04);
+    --toggle-off-border: #3a3a3a;
+    --toggle-off-color: #666;
+    --toggle-off-dot: #444;
+    --btn-sec-bg: #1e1e1e;
+    --btn-sec-border: #2a2a2a;
+    --btn-sec-color: #888;
+    --btn-sec-hover-border: #3a3a3a;
+    --btn-sec-hover-color: #bbb;
+    --search-bg: #1a1a1a;
+    --search-border: #252525;
+    --search-focus: #333;
+    --delete-color: #444;
+    --favicon-bg: #222;
+    --favicon-border: #2a2a2a;
+    --footer-border: #1e1e1e;
+    --footer-text: #444;
+    --empty-color: #444;
+    --shadow: 0 8px 32px rgba(0,0,0,0.5);
+    --icon-btn-color: #555;
+    --icon-btn-hover-bg: #222;
+    --icon-btn-hover-color: #888;
+    --override-label: #666;
+  }
+
+  /* ===== Light ===== */
+  .light {
+    --bg: #f5f5f7;
+    --card-bg: #fff;
+    --card-border: #e5e5e5;
+    --divider: #f0f0f0;
+    --text-primary: #111;
+    --text-secondary: #444;
+    --text-tertiary: #666;
+    --text-muted: #888;
+    --text-label: #999;
+    --input-bg: #fafafa;
+    --input-border: #e5e5e5;
+    --item-hover: #f5f5f5;
+    --toggle-off-bg: #f3f4f6;
+    --toggle-off-border: #d1d5db;
+    --toggle-off-color: #9ca3af;
+    --toggle-off-dot: #9ca3af;
+    --btn-sec-bg: #f5f5f5;
+    --btn-sec-border: #e5e5e5;
+    --btn-sec-color: #888;
+    --btn-sec-hover-border: #ccc;
+    --btn-sec-hover-color: #555;
+    --search-bg: #f5f5f5;
+    --search-border: #e5e5e5;
+    --search-focus: #ccc;
+    --delete-color: #ccc;
+    --favicon-bg: #f0f0f0;
+    --favicon-border: #e5e5e5;
+    --footer-border: #f0f0f0;
+    --footer-text: #999;
+    --empty-color: #bbb;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.06);
+    --icon-btn-color: #999;
+    --icon-btn-hover-bg: #f0f0f0;
+    --icon-btn-hover-color: #555;
+    --override-label: #888;
+  }
+
+  body {
+    width: 380px;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: var(--text-primary);
+    background: var(--bg);
+  }
+  * { box-sizing: border-box; }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    overflow: hidden;
+    margin: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .header-left { display: flex; align-items: center; gap: 9px; }
+  .app-icon {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .app-title { font-size: 14px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; }
+  .header-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 7px;
+    border: 1px solid var(--btn-sec-border);
+    background: transparent;
+    color: var(--icon-btn-color);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--icon-btn-hover-bg); color: var(--icon-btn-hover-color); }
+
+  .section {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .section.section-last { border-bottom: none; }
+  .section-row { display: flex; align-items: center; }
+  .section-icon { font-size: 14px; line-height: 1; flex-shrink: 0; }
+  .label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-label);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .current-page-body { flex: 1; min-width: 0; }
+  .current-hostname {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .override-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .override-label { font-size: 13px; color: var(--override-label); }
+
+  .global-label { font-size: 13px; color: var(--text-tertiary); flex: 1; margin: 0 8px; }
+
+  .input-row { display: flex; gap: 6px; margin-top: 10px; }
+  .input-field {
+    flex: 1;
+    height: 32px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: inherit;
+    outline: none;
+    min-width: 0;
+    transition: border-color 0.15s;
+  }
+  .input-field:focus { border-color: var(--input-focus); }
+  .btn-primary {
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid #2563eb;
+    background: rgba(37,99,235,0.2);
+    color: #60a5fa;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { background: rgba(37,99,235,0.35); }
+  .btn-secondary {
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid var(--btn-sec-border);
+    background: var(--btn-sec-bg);
+    color: var(--btn-sec-color);
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--btn-sec-hover-border); color: var(--btn-sec-hover-color); }
+
+  .search-box {
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    height: 30px;
+    background: var(--search-bg);
+    border: 1px solid var(--search-border);
+    border-radius: 6px;
+    padding: 0 10px 0 28px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--search-focus); }
+
+  .site-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: background 0.1s;
+  }
+  .site-item:hover { background: var(--item-hover); }
+  .site-favicon {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    background: var(--favicon-bg);
+    border: 1px solid var(--favicon-border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .site-domain {
+    flex: 1;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .site-delete {
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    border: 1px solid var(--btn-sec-border);
+    background: transparent;
+    color: var(--delete-color);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .site-delete:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+    background: rgba(239,68,68,0.1);
+  }
+
+  .selector-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 26px;
+    border-radius: 6px;
+    transition: background 0.1s;
+  }
+  .selector-item:hover { background: var(--item-hover); }
+
+  .empty-state {
+    text-align: center;
+    padding: 12px 0;
+    font-size: 12px;
+    color: var(--empty-color);
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #3b82f6;
+    background: rgba(59,130,246,0.12);
+    border: 1px solid rgba(59,130,246,0.2);
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+
+  .footer {
+    border-top: 1px solid var(--footer-border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 2.5px rgba(34,197,94,0.15);
+    flex-shrink: 0;
+  }
+  .status-text { font-size: 11.5px; color: var(--footer-text); font-weight: 500; }
+
+  .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 5px;
+    border: 1px solid var(--toggle-off-border);
+    background: var(--toggle-off-bg);
+    color: var(--toggle-off-color);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .toggle-btn input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+  .toggle-btn-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--toggle-off-dot);
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .toggle-btn-on { display: none; }
+  .toggle-btn-off { display: inline; }
+  .toggle-btn:has(input:checked) {
+    border-color: #3b82f6;
+    background: rgba(59,130,246,0.15);
+    color: #60a5fa;
+  }
+  .toggle-btn:has(input:checked) .toggle-btn-dot { background: #3b82f6; }
+  .toggle-btn:has(input:checked) .toggle-btn-on { display: inline; }
+  .toggle-btn:has(input:checked) .toggle-btn-off { display: none; }
+
+  ::-webkit-scrollbar { display: none; }
+</style>
 </head>
 <body>
-  <label>
-    <input type="checkbox" id="globalToggle">
-    <span><strong>全局隐藏顶部栏</strong></span>
-  </label>
+<div class="card">
+  <div class="header">
+    <div class="header-left">
+      <div class="app-icon">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+          <rect x="1" y="1" width="11" height="2.5" rx="0.8" fill="white" opacity="0.9"/>
+          <rect x="1" y="5.5" width="11" height="1.2" rx="0.6" fill="white" opacity="0.45"/>
+          <rect x="1" y="8.5" width="7" height="1.2" rx="0.6" fill="white" opacity="0.45"/>
+          <rect x="1" y="11" width="9" height="1.2" rx="0.6" fill="white" opacity="0.45"/>
+        </svg>
+      </div>
+      <span class="app-title">TopBar Hider</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" title="切换主题">
+        <svg id="themeIconSun" width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <circle cx="7" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M7 1v1.5M7 11.5V13M1 7h1.5M11.5 7H13M2.5 2.5l1 1M10.5 10.5l1 1M11.5 2.5l-1 1M3.5 10.5l-1 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg id="themeIconMoon" width="14" height="14" viewBox="0 0 14 14" fill="none" style="display:none;">
+          <path d="M10 10A5 5 0 115 5a5 5 0 005 5z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" style="display:none;" title="设置">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M7 1v1.5M7 11.5V13M1 7h1.5M11.5 7H13M2.7 2.7l1.06 1.06M10.24 10.24l1.06 1.06M11.3 2.7l-1.06 1.06M3.76 10.24l-1.06 1.06" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
 
   <div class="section">
-    <label>
-      <input type="checkbox" id="siteOverride">
-      <span>对此网站单独覆盖全局设置</span>
+    <div style="display:flex;align-items:flex-start;gap:8px;">
+      <span class="section-icon">📌</span>
+      <div class="current-page-body">
+        <div class="label" style="margin-bottom:4px;">当前页面</div>
+        <div class="current-hostname" id="currentHostnameDisplay">---</div>
+        <div class="override-row">
+          <span class="override-label">单独配置当前网站</span>
+          <label class="toggle-btn" for="siteOverride">
+            <input type="checkbox" id="siteOverride">
+            <span class="toggle-btn-dot"></span>
+            <span class="toggle-btn-on">ON</span>
+            <span class="toggle-btn-off">OFF</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section section-row">
+    <span class="section-icon">🌐</span>
+    <span class="global-label">全局隐藏顶部栏</span>
+    <label class="toggle-btn" for="globalToggle">
+      <input type="checkbox" id="globalToggle">
+      <span class="toggle-btn-dot"></span>
+      <span class="toggle-btn-on">ON</span>
+      <span class="toggle-btn-off">OFF</span>
     </label>
-    <label id="siteActionContainer" style="display:none;">
-      <input type="checkbox" id="siteHide">
-      <span>隐藏顶部栏</span>
-    </label>
   </div>
 
   <div class="section">
-    <div>自定义选择器</div>
-    <input type="text" id="customInput" placeholder="#Top, .header, .nav">
-    <button id="addCustom">添加</button>
-    <div id="customList" class="list"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+      <span class="section-icon">🎯</span>
+      <span class="label">自定义 CSS 选择器</span>
+    </div>
+    <div class="input-row">
+      <input type="text" id="customInput" class="input-field" placeholder="#Top, .header, .nav">
+      <button id="pickSelector" class="btn-secondary" style="display:none;">拾取</button>
+      <button id="addCustom" class="btn-primary">添加</button>
+    </div>
+    <div id="customList" style="margin-top:6px;display:flex;flex-direction:column;gap:1px;"></div>
   </div>
 
-  <div class="section">
-    <strong>已单独设置的网站</strong>
-    <div id="siteList" class="list"></div>
+  <div class="section section-last">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <span class="section-icon">📋</span>
+      <span class="label">已单独设置的网站</span>
+      <span class="badge" id="siteCount">0</span>
+    </div>
+    <div class="search-box">
+      <svg class="search-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <circle cx="5" cy="5" r="3.5" stroke="var(--empty-color)" stroke-width="1.3"/>
+        <path d="M8 8l2 2" stroke="var(--empty-color)" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <input type="text" id="siteSearch" class="search-input" placeholder="搜索网站...">
+    </div>
+    <div id="siteList" style="display:flex;flex-direction:column;gap:1px;"></div>
   </div>
 
-  <div class="status" id="status">✓ 已就绪</div>
+  <div class="footer">
+    <div class="status-dot"></div>
+    <span class="status-text" id="statusText">已就绪</span>
+  </div>
+</div>
 
-  <script src="popup.js"></script>
+<script src="popup.js"></script>
 </body>
 </html>

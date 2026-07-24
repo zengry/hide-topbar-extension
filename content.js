@@ -1,8 +1,11 @@
 let styleElement = null;
-let currentSettings = { globalEnabled: false, siteSettings: {} };
+let currentSettings = {
+  globalEnabled: false,
+  siteSettings: {},
+  customSelectors: []
+};
 
-const topBarSelectors = [
-  '#Top',                    // V2EX
+const DEFAULT_SELECTORS = [
   'header',
   '.header',
   '.top-bar',
@@ -14,15 +17,9 @@ const topBarSelectors = [
   '.global-header',
   '.app-header',
   'nav[role="banner"]',
-  '[class*="header" i]:first-child',
-  '[id*="header" i]:first-child',
-  // NACOS 可能的选择器
+  '#Top',
   '.ant-layout-header',
-  '.nacos-header',
-  '.header-container',
-  'div[style*="position: fixed"]',
-  'div[style*="top: 0"]'
-].join(', ');
+];
 
 function shouldHide(hostname) {
   const siteSetting = currentSettings.siteSettings[hostname];
@@ -30,13 +27,18 @@ function shouldHide(hostname) {
   return currentSettings.globalEnabled;
 }
 
+function getMergedSelectors() {
+  const custom = currentSettings.customSelectors || [];
+  return [...DEFAULT_SELECTORS, ...custom].join(',\n      ');
+}
+
 function applyHiding() {
   const hide = shouldHide(window.location.hostname);
-  
+
   if (hide && !styleElement) {
     styleElement = document.createElement('style');
     styleElement.textContent = `
-      ${topBarSelectors} {
+      ${getMergedSelectors()} {
         display: none !important;
         visibility: hidden !important;
         height: 0 !important;
@@ -53,23 +55,30 @@ function applyHiding() {
   }
 }
 
-// 加载保存的设置
-chrome.storage.sync.get(['globalEnabled', 'siteSettings'], (data) => {
-  currentSettings.globalEnabled = !!data.globalEnabled;
-  currentSettings.siteSettings = data.siteSettings || {};
-  applyHiding();
-});
+function loadSettings() {
+  chrome.storage.sync.get(['globalEnabled', 'siteSettings', 'customSelectors'], (data) => {
+    if (chrome.runtime.lastError) {
+      console.warn('Hide Topbar: storage read failed', chrome.runtime.lastError.message);
+      return;
+    }
+    currentSettings.globalEnabled = !!data.globalEnabled;
+    currentSettings.siteSettings = data.siteSettings || {};
+    currentSettings.customSelectors = data.customSelectors || [];
+    applyHiding();
+  });
+}
 
-// 监听来自 popup 的更新
+loadSettings();
+
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg.action === 'updateSettings') {
-    chrome.storage.sync.get(['globalEnabled', 'siteSettings'], (data) => {
-      currentSettings.globalEnabled = !!data.globalEnabled;
-      currentSettings.siteSettings = data.siteSettings || {};
-      applyHiding();
-    });
+    loadSettings();
   }
 });
 
-const observer = new MutationObserver(applyHiding);
+let debounceTimer;
+const observer = new MutationObserver(() => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(applyHiding, 150);
+});
 observer.observe(document.documentElement, { childList: true, subtree: true });
