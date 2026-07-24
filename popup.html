@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { width: 360px; padding: 15px; font-family: system-ui, sans-serif; line-height: 1.5; }
+    label { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 10px 0; }
+    .section { margin: 15px 0; padding-top: 10px; border-top: 1px solid #ddd; }
+    input[type="text"] { width: 100%; padding: 7px; margin-top: 5px; }
+    button { padding: 6px 12px; margin: 5px 0; }
+    .list { max-height: 220px; overflow-y: auto; font-size: 13px; }
+    .item { padding: 6px; background: #f8f8f8; margin: 4px 0; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .delete { color: #d32f2f; cursor: pointer; font-weight: bold; }
+    .status { font-size: 13px; color: #666; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <label>
+    <input type="checkbox" id="globalToggle">
+    <span><strong>全局隐藏顶部栏</strong></span>
+  </label>
+
+  <div class="section">
+    <label>
+      <input type="checkbox" id="siteOverride">
+      <span>对此网站单独覆盖全局设置</span>
+    </label>
+    <label id="siteActionContainer" style="display:none;">
+      <input type="checkbox" id="siteHide">
+      <span>隐藏顶部栏</span>
+    </label>
+  </div>
+
+  <div class="section">
+    <div>自定义选择器</div>
+    <input type="text" id="customInput" placeholder="#Top, .header, .nav">
+    <button id="addCustom">添加</button>
+    <div id="customList" class="list"></div>
+  </div>
+
+  <div class="section">
+    <strong>已单独设置的网站</strong>
+    <div id="siteList" class="list"></div>
+  </div>
+
+  <div class="status" id="status">✓ 已就绪</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
